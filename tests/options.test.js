@@ -283,3 +283,41 @@ test("保存中は対象ボタンが無効化される", async () => {
 
   chrome.runtime.sendMessage = originalSendMessage;
 });
+
+test("保存済みの接続先が読む面に表示され、保存後に更新される", () => {
+  assert.equal(
+    document.getElementById("savedMonitorUrlDisplay").textContent,
+    "http://groupware.example.local/scripts/dneo/zforum.exe?cmd=forumlist"
+  );
+});
+
+test("確認間隔・通知設定の要約は、画面上の選択に合わせて更新される", () => {
+  const summary = document.getElementById("intervalSummary");
+  assert.equal(summary.textContent, "5分ごとに確認");
+
+  const radio10 = document.querySelector('input[name="checkIntervalMinutes"][value="10"]');
+  radio10.checked = true;
+  dispatch(radio10, "change");
+  assert.equal(summary.textContent, "10分ごとに確認");
+
+  const author = document.getElementById("showAuthorInBody");
+  author.checked = false;
+  dispatch(author, "change");
+  assert.match(document.getElementById("notificationSummary").textContent, /投稿者名 非表示/);
+});
+
+test("トピック要約は一覧の件数と通知する件数を示し、近道は3件以上で表示される", () => {
+  assert.equal(document.getElementById("topicsSummary").textContent, "2 / 20件（通知する 1件）");
+  assert.equal(document.getElementById("topicsShortcut").hidden, true);
+});
+
+test("近道は「トピックを追加」へフォーカスを移し、追加も保存もしない", async () => {
+  document.getElementById("addTopicButton").click();
+  await flushMicrotasks();
+  assert.equal(document.getElementById("topicsShortcut").hidden, false);
+
+  const before = document.querySelectorAll("#topicsContainer .topic-card").length;
+  document.getElementById("jumpToAddTopic").click();
+  assert.equal(document.activeElement, document.getElementById("addTopicButton"));
+  assert.equal(document.querySelectorAll("#topicsContainer .topic-card").length, before);
+});

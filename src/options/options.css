@@ -1,116 +1,326 @@
+/*
+ * 設定画面の配色・構造は「美々の水平線」の考え方に沿っている。
+ * 判断材料を読む面（淡い空色）と、決める面（白）を、一本の線（水平線）で分ける。
+ */
+:root {
+  --sea: #0a5a7c;
+  --sea-dark: #084861;
+  --ink: #12324a;
+  --sky: #eef6fa;
+  --sun: #f0a23b;
+  --muted: #3f5b6f;
+  --edge: #6b8ca0;
+  --edge-soft: #b8d0dc;
+  --warn: #7a4a00;
+  --danger: #b42318;
+}
+
 body {
   margin: 0;
   font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
-  color: #1f2328;
+  color: var(--ink);
   background: #ffffff;
 }
 
 .options {
-  max-width: 560px;
+  max-width: 640px;
   margin: 0 auto;
   padding: 24px 16px 48px;
 }
 
 h1 {
   font-size: 20px;
+  margin: 0 0 24px;
 }
 
 h2 {
-  font-size: 15px;
-  margin-bottom: 4px;
+  font-size: 17px;
+  margin: 0 0 8px;
+  color: var(--sea);
+}
+
+h3 {
+  font-size: 14px;
 }
 
 section {
-  border-bottom: 1px solid #d0d7de;
-  padding: 16px 0;
+  margin: 0 0 40px;
 }
 
-section:last-child {
-  border-bottom: none;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 読む面：判断材料と現在の状態 */
+.read-surface {
+  background: var(--sky);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.8;
+  padding: 16px;
+  border-radius: 8px;
+}
+
+.read-surface p {
+  margin: 0 0 8px;
+}
+
+.read-surface > :last-child {
+  margin-bottom: 0;
+}
+
+.state-summary {
+  margin: 8px 0;
+  padding: 4px 0 4px 12px;
+  border-left: 4px solid var(--sun);
+  background: #ffffff;
+  border-radius: 0 6px 6px 0;
+}
+
+.state-summary div {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 2px 8px 2px 0;
+}
+
+.state-summary dt {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.state-summary dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+/* 水平線：ここから先が判断・操作であることを示す */
+.horizon {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sea);
+}
+
+.horizon::before {
+  content: "";
+  flex: 0 0 16px;
+  height: 3px;
+  background: var(--sea);
+}
+
+.horizon::after {
+  content: "";
+  flex: 1 1 24px;
+  height: 3px;
+  background: var(--sea);
+}
+
+/* 決める面：入力と操作 */
+.decide-surface {
+  font-size: 13px;
 }
 
 label {
   display: block;
   margin: 8px 0 4px;
   font-size: 13px;
+  font-weight: 600;
 }
 
-input[type="url"] {
+input[type="url"],
+input[type="text"] {
   width: 100%;
   box-sizing: border-box;
-  padding: 6px 8px;
-  font-size: 13px;
-  border: 1px solid #d0d7de;
-  border-radius: 4px;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 14px;
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: #ffffff;
 }
 
 input[type="checkbox"],
 input[type="radio"] {
-  margin-right: 6px;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--sea);
 }
 
 fieldset {
   border: none;
   padding: 0;
   margin: 0;
+  min-width: 0;
 }
 
-legend {
-  font-size: 12px;
-  color: #57606a;
-  padding: 0;
-  margin-bottom: 4px;
+.choice-row,
+.choice-list {
+  display: flex;
+  gap: 8px;
 }
 
-button {
-  padding: 8px 14px;
-  font-size: 13px;
-  border-radius: 6px;
-  border: 1px solid #d0d7de;
-  background: #f6f8fa;
+.choice-row {
+  flex-wrap: wrap;
+}
+
+.choice-list {
+  flex-direction: column;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 48px;
+  margin: 0;
+  padding: 8px 12px;
+  font-weight: 400;
+  border: 1px solid var(--edge-soft);
+  border-radius: 8px;
+  background: #ffffff;
   cursor: pointer;
-  margin-right: 8px;
 }
 
-button:hover {
-  background: #eaeef2;
-}
-
-button:focus-visible,
-input:focus-visible {
-  outline: 2px solid #0969da;
-  outline-offset: 2px;
-}
-
-.hint {
-  font-size: 12px;
-  color: #57606a;
-}
-
-.notice {
-  font-size: 12px;
-  color: #9a6700;
+.choice:has(input:checked) {
+  border: 2px solid var(--sea);
+  padding: 7px 11px;
+  background: var(--sky);
   font-weight: 600;
 }
 
-#connectionResult,
-#connectionSaveResult,
-#saveResult,
-#resetResult {
-  font-size: 13px;
-  min-height: 1.2em;
+.choice:has(input:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ボタン */
+.btn,
+button {
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--sea);
+  background: #ffffff;
+  border: 2px solid var(--sea);
+  border-radius: 8px;
+  cursor: pointer;
+  margin: 0;
+}
+
+button:hover {
+  background: var(--sky);
+}
+
+.btn-primary {
+  color: #ffffff;
+  background: var(--sea);
+}
+
+.btn-primary:hover {
+  background: var(--sea-dark);
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible,
+.notice:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
 }
 
 button:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
+.button-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.button-row .btn {
+  flex: 1 1 200px;
+}
+
+.action-note {
+  margin-top: 12px;
+}
+
+.action-note-text {
+  margin: 8px 0 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.action-note .action-note-text {
+  margin: 0;
+}
+
+.action-note-text strong {
+  color: var(--ink);
+}
+
+/* 結果表示 */
+#connectionResult,
+#connectionSaveResult,
+#saveResult,
+#resetResult,
+#testNotificationResult {
+  font-size: 13px;
+  min-height: 1.2em;
+  margin: 4px 0 0;
+  white-space: pre-line;
+}
+
+.notice {
+  font-size: 13px;
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.unsaved-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--warn);
+}
+
+.unsaved-badge::before {
+  content: "● ";
+}
+
+.shortcut a {
+  color: var(--sea);
+  font-weight: 600;
+}
+
+/* 通知対象トピック：反復する一覧。カードごとの境界は増やさない */
 .topic-card {
-  border: 1px solid #d0d7de;
-  border-radius: 6px;
-  padding: 10px 12px;
-  margin: 10px 0;
+  border: 1px solid var(--edge-soft);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 0 0 12px;
 }
 
 .topic-card-header {
@@ -123,21 +333,47 @@ button:disabled {
 
 .topic-card-header h3 {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
+}
+
+.topic-enabled-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 4px;
+  font-weight: 400;
+  min-height: 32px;
+}
+
+.topic-card input[type="text"],
+.topic-card input[type="url"] {
+  margin-top: 4px;
+}
+
+.topic-ids-display {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+
+.first-check-status {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 4px 0 0;
 }
 
 .topic-card-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .topic-save-button,
 .topic-delete-button {
-  margin-right: 0;
-  padding: 4px 10px;
-  font-size: 12px;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 13px;
 }
 
 .topic-save-result {
@@ -146,63 +382,41 @@ button:disabled {
   margin: 6px 0 0;
 }
 
-.unsaved-badge {
-  font-size: 11px;
-  font-weight: 600;
-  color: #9a6700;
-}
-
-.unsaved-badge::before {
-  content: "● ";
-}
-
-.button-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.topic-enabled-label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 8px 0 4px;
-}
-
-.topic-card input[type="text"],
-.topic-card input[type="url"] {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 6px 8px;
-  font-size: 13px;
-  border: 1px solid #d0d7de;
-  border-radius: 4px;
+#addTopicButton {
   margin-top: 4px;
 }
 
-.topic-ids-display {
-  font-size: 11px;
-  color: #57606a;
-  margin: 6px 0 0;
-}
-
-#addTopicButton {
-  margin-top: 8px;
-}
-
 .field-error {
-  color: #cf222e;
-  font-size: 12px;
+  color: var(--danger);
+  font-size: 13px;
   font-weight: 600;
   min-height: 1.2em;
   margin: 4px 0 0;
 }
 
-.first-check-status {
-  font-size: 11px;
-  color: #57606a;
-  margin: 4px 0 0;
+/* テスト通知：説明と操作を一組にし、設定の保存とは区別する */
+.test-box {
+  margin-top: 24px;
+  padding: 4px 16px 16px;
+  border: 2px dashed var(--edge);
+  border-radius: 8px;
+}
+
+.test-box h3 {
+  margin: 12px 0 0;
+  color: var(--sea);
+}
+
+.reset-explain {
+  margin: 8px 0;
+}
+
+.reset-explain dt {
+  font-weight: 700;
+}
+
+.reset-explain dd {
+  margin: 0 0 8px;
 }
 
 .debug-list {
@@ -218,10 +432,42 @@ button:disabled {
 }
 
 .debug-list dt {
-  color: #57606a;
+  color: var(--muted);
 }
 
 .debug-list dd {
   margin: 0;
   font-weight: 600;
+}
+
+details summary {
+  cursor: pointer;
+  min-height: 32px;
+}
+
+@media (max-width: 480px) {
+  .options {
+    padding: 16px 12px 40px;
+  }
+
+  .read-surface {
+    padding: 12px;
+  }
+
+  .horizon {
+    align-items: flex-start;
+  }
+
+  .horizon::before,
+  .horizon::after {
+    margin-top: 0.8em;
+  }
+
+  .choice-row .choice {
+    flex: 1 1 100%;
+  }
+
+  .topic-card {
+    padding: 12px;
+  }
 }
