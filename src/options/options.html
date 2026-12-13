@@ -9,103 +9,188 @@
   <main class="options">
     <h1>desknet's noticer 設定</h1>
 
-    <section aria-labelledby="connection-heading">
+    <section class="panel" aria-labelledby="connection-heading">
       <h2 id="connection-heading">接続先</h2>
-      <label for="monitorUrl">
-        電子会議室の「新着情報」画面のURL
-      </label>
-      <input
-        type="url"
-        id="monitorUrl"
-        name="monitorUrl"
-        placeholder="https://groupware.example.local/scripts/dneo/zforum.exe?cmd=forumlist"
-        autocomplete="off"
-      />
-      <p class="hint">
-        desknet's NEOのトップ画面ではなく、電子会議室の「新着情報」画面を開いた状態のURLを
-        設定してください。http または https のみ登録できます。ID・パスワードは保存されません。
-      </p>
-      <p class="unsaved-badge" id="connectionUnsavedBadge" hidden>未保存の変更があります</p>
-      <div class="button-row">
-        <button type="button" id="testConnectionButton">接続確認</button>
-        <button type="button" id="saveConnectionButton">接続先を保存</button>
+      <div class="read-surface">
+        <p>
+          desknet's NEOのトップ画面ではなく、電子会議室の「新着情報」画面を開いた状態のURLを
+          設定してください。http または https のみ登録できます。ID・パスワードは保存されません。
+        </p>
+        <dl class="state-summary">
+          <div>
+            <dt>保存済みの接続先</dt>
+            <dd id="savedMonitorUrlDisplay">未設定</dd>
+          </div>
+        </dl>
+        <p class="unsaved-badge" id="connectionUnsavedBadge" hidden>未保存の変更があります</p>
       </div>
-      <p id="connectionResult" role="status"></p>
-      <p id="connectionSaveResult" role="status"></p>
+      <p class="horizon">ここから接続先を入力・確認・保存する</p>
+      <div class="decide-surface">
+        <label for="monitorUrl">電子会議室の「新着情報」画面のURL</label>
+        <input
+          type="url"
+          id="monitorUrl"
+          name="monitorUrl"
+          placeholder="https://groupware.example.local/scripts/dneo/zforum.exe?cmd=forumlist"
+          autocomplete="off"
+        />
+        <div class="button-row">
+          <button type="button" class="btn" id="testConnectionButton" aria-describedby="testConnectionNote">接続確認</button>
+          <button type="button" class="btn btn-primary" id="saveConnectionButton" aria-describedby="saveConnectionNote">接続先を保存</button>
+        </div>
+        <div class="action-note">
+          <p class="action-note-text" id="testConnectionNote"><strong>接続確認</strong>：入力したURLへ接続できるかを試すだけです。保存はされません。</p>
+          <p id="connectionResult" role="status"></p>
+        </div>
+        <div class="action-note">
+          <p class="action-note-text" id="saveConnectionNote"><strong>接続先を保存</strong>：この接続先だけを保存します。トピック・確認間隔・通知設定は保存されません。</p>
+          <p id="connectionSaveResult" role="status"></p>
+        </div>
+      </div>
     </section>
 
-    <section aria-labelledby="topics-heading">
+    <section class="panel" aria-labelledby="topics-heading">
       <h2 id="topics-heading">通知対象トピック</h2>
-      <p id="migrationNotice" class="notice" hidden>
-        以前の設定を引き継ぎました。通知を再開するには、対象トピックのURLを入力してください。
-      </p>
-      <p class="hint">
-        自組織の電子会議室で対象トピックを開き、アドレスバーのURLをコピーして
-        「トピックURL」欄へ貼り付けてください。トピック名は完全一致で判定します
-        （前後の空白を除き、表記ゆれは吸収されません）。最大20件まで登録できます。
-      </p>
+      <div class="read-surface">
+        <p id="migrationNotice" class="notice" hidden>
+          以前の設定を引き継ぎました。通知を再開するには、対象トピックのURLを入力してください。
+        </p>
+        <p>
+          自組織の電子会議室で対象トピックを開き、アドレスバーのURLをコピーして
+          「トピックURL」欄へ貼り付けてください。トピック名は完全一致で判定します
+          （前後の空白を除き、表記ゆれは吸収されません）。最大20件まで登録できます。
+        </p>
+        <dl class="state-summary">
+          <div>
+            <dt>この画面の一覧</dt>
+            <dd id="topicsSummary">0 / 20件</dd>
+          </div>
+        </dl>
+        <p id="noTopicsNotice" class="notice" hidden>通知対象トピックが登録されていません。</p>
+        <p id="allTopicsOffNotice" class="notice" hidden>通知対象トピックがすべてOFFです。</p>
+        <p class="shortcut" id="topicsShortcut" hidden>
+          <a href="#addTopicButton" id="jumpToAddTopic">一覧の下の「トピックを追加」へ移動</a>
+        </p>
+      </div>
+      <p class="horizon">ここからトピックを入力・保存・追加する</p>
+      <div class="decide-surface">
+        <div id="topicsContainer"></div>
 
-      <div id="topicsContainer"></div>
+        <p class="field-error" id="topicsDuplicateError" role="alert"></p>
+        <p class="field-error" id="topicsCountError" role="alert"></p>
 
-      <p class="field-error" id="topicsDuplicateError" role="alert"></p>
-      <p class="field-error" id="topicsCountError" role="alert"></p>
-      <p id="noTopicsNotice" class="notice" hidden>通知対象トピックが登録されていません。</p>
-      <p id="allTopicsOffNotice" class="notice" hidden>通知対象トピックがすべてOFFです。</p>
-
-      <button type="button" id="addTopicButton">＋ トピックを追加</button>
-      <p id="maxTopicsNotice" class="notice" hidden>通知対象は最大20件まで登録できます。</p>
+        <button type="button" class="btn" id="addTopicButton">＋ トピックを追加</button>
+        <p id="maxTopicsNotice" class="notice" tabindex="-1" hidden>通知対象は最大20件まで登録できます。</p>
+      </div>
     </section>
 
-    <section aria-labelledby="interval-heading">
+    <section class="panel" aria-labelledby="interval-heading">
       <h2 id="interval-heading">確認間隔</h2>
-      <fieldset id="intervalFieldset">
-        <legend>desknet's NEOを確認する間隔（数分間隔の目安であり、リアルタイムではありません）</legend>
-        <label><input type="radio" name="checkIntervalMinutes" value="3" /> 3分</label>
-        <label><input type="radio" name="checkIntervalMinutes" value="5" /> 5分（初期値）</label>
-        <label><input type="radio" name="checkIntervalMinutes" value="10" /> 10分</label>
-      </fieldset>
-      <p class="hint">
-        確認間隔の変更は、画面下部の「すべての設定を保存」で反映されます。
-      </p>
+      <div class="read-surface">
+        <p>
+          desknet's NEOを確認する間隔です。数分間隔の目安であり、リアルタイムではありません。
+          変更は、画面下部の「すべての設定を保存」で反映されます。
+        </p>
+        <dl class="state-summary">
+          <div>
+            <dt>いま画面で選択中</dt>
+            <dd id="intervalSummary">-</dd>
+          </div>
+        </dl>
+      </div>
+      <p class="horizon">ここから確認間隔を選ぶ（反映は「すべての設定を保存」）</p>
+      <div class="decide-surface">
+        <fieldset id="intervalFieldset">
+          <legend class="sr-only">desknet's NEOを確認する間隔</legend>
+          <div class="choice-row">
+            <label class="choice"><input type="radio" name="checkIntervalMinutes" value="3" /> 3分</label>
+            <label class="choice"><input type="radio" name="checkIntervalMinutes" value="5" /> 5分（初期値）</label>
+            <label class="choice"><input type="radio" name="checkIntervalMinutes" value="10" /> 10分</label>
+          </div>
+        </fieldset>
+      </div>
     </section>
 
-    <section aria-labelledby="notification-heading">
+    <section class="panel" aria-labelledby="notification-heading">
       <h2 id="notification-heading">通知設定</h2>
-      <label><input type="checkbox" id="desktopNotificationsEnabled" /> デスクトップ通知を有効にする</label>
-      <label><input type="checkbox" id="showAuthorInBody" /> 通知本文に投稿者名を表示する</label>
-      <label><input type="checkbox" id="showBodyPreviewInBody" /> 通知本文に投稿の冒頭を表示する</label>
-      <label>
-        <input type="checkbox" id="sessionExpiredNotifyEnabled" />
-        ログイン切れへ変化した最初の1回だけ通知する（初期値OFF）
-      </label>
-      <p class="hint">
-        通知設定の変更は、画面下部の「すべての設定を保存」で反映されます。
-      </p>
+      <div class="read-surface">
+        <p>
+          通知を出すかどうかと、通知本文に含める内容を選びます。
+          変更は、画面下部の「すべての設定を保存」で反映されます。
+        </p>
+        <dl class="state-summary">
+          <div>
+            <dt>いま画面で選択中</dt>
+            <dd id="notificationSummary">-</dd>
+          </div>
+        </dl>
+      </div>
+      <p class="horizon">ここから通知の内容を選ぶ（反映は「すべての設定を保存」）</p>
+      <div class="decide-surface">
+        <div class="choice-list" id="notificationChoices">
+          <label class="choice"><input type="checkbox" id="desktopNotificationsEnabled" /> デスクトップ通知を有効にする</label>
+          <label class="choice"><input type="checkbox" id="showAuthorInBody" /> 通知本文に投稿者名を表示する</label>
+          <label class="choice"><input type="checkbox" id="showBodyPreviewInBody" /> 通知本文に投稿の冒頭を表示する</label>
+          <label class="choice">
+            <input type="checkbox" id="sessionExpiredNotifyEnabled" />
+            ログイン切れへ変化した最初の1回だけ通知する（初期値OFF）
+          </label>
+        </div>
 
-      <p class="hint">
-        端末の通知機能自体が使えるかを確認したい場合は、下のボタンでdesknet's NEOへ
-        アクセスせずにテスト通知を送信できます。
-      </p>
-      <button type="button" id="testNotificationButton">テスト通知を送信</button>
-      <p id="testNotificationResult" role="status"></p>
+        <div class="test-box" role="group" aria-labelledby="test-notification-heading">
+          <h3 id="test-notification-heading">テスト通知</h3>
+          <p class="action-note-text">
+            端末の通知機能が使えるかだけを確認します。desknet's NEOへはアクセスせず、
+            通知対象トピックや上の通知設定の内容に関係なく送信します。設定は保存されません。
+          </p>
+          <button type="button" class="btn" id="testNotificationButton">テスト通知を送信</button>
+          <p id="testNotificationResult" role="status"></p>
+        </div>
+      </div>
     </section>
 
-    <section>
-      <h2>すべての設定を保存</h2>
-      <p class="hint">画面内のすべての変更をまとめて保存します。</p>
-      <button type="button" id="saveButton">すべての設定を保存</button>
-      <p id="saveResult" role="status"></p>
+    <section class="panel save-all" aria-labelledby="save-all-heading">
+      <h2 id="save-all-heading">すべての設定を保存</h2>
+      <div class="decide-surface">
+        <p class="action-note-text">
+          画面内のすべての変更（接続先・通知対象トピック・確認間隔・通知設定）をまとめて保存します。
+          状態リセットは含まれません。
+        </p>
+        <button type="button" class="btn btn-primary" id="saveButton">すべての設定を保存</button>
+        <p id="saveResult" role="status"></p>
+      </div>
     </section>
 
-    <section aria-labelledby="reset-heading">
+    <section class="panel" aria-labelledby="reset-heading">
       <h2 id="reset-heading">状態リセット</h2>
-      <button type="button" id="resetHistoryButton">通知済み履歴をリセット</button>
-      <button type="button" id="resetFirstCheckButton">初回確認状態に戻す</button>
-      <p class="hint">リセット直後は既存投稿を再通知せず、次回確認時に新しい基準値を作成します。</p>
-      <p id="resetResult" role="status"></p>
+      <div class="read-surface">
+        <p>リセット直後は既存投稿を再通知せず、次回確認時に新しい基準値を作成します。</p>
+        <dl class="reset-explain">
+          <div>
+            <dt>通知済み履歴をリセット</dt>
+            <dd>通知済みとして記録した投稿の履歴を消します。</dd>
+          </div>
+          <div>
+            <dt>初回確認状態に戻す</dt>
+            <dd>
+              すべてのトピックを初回確認の待ちに戻し、次回確認時点の投稿を新しい基準値とします。
+              画面は保存済みの内容で読み込み直され、未保存の入力は残りません。
+            </dd>
+          </div>
+        </dl>
+        <p>接続先・トピックの登録内容・確認間隔・通知設定は変わりません。</p>
+      </div>
+      <p class="horizon">ここからリセットを実行する（実行前に確認が表示されます）</p>
+      <div class="decide-surface">
+        <div class="button-row">
+          <button type="button" class="btn" id="resetHistoryButton">通知済み履歴をリセット</button>
+          <button type="button" class="btn" id="resetFirstCheckButton">初回確認状態に戻す</button>
+        </div>
+        <p id="resetResult" role="status"></p>
+      </div>
     </section>
 
-    <section>
+    <section class="debug">
       <details id="debugDetails">
         <summary>詳細情報（デバッグ用）</summary>
         <dl class="debug-list">

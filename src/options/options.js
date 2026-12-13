@@ -23,6 +23,8 @@ let previousTopics = [];
 let savedTopicSnapshots = new Map();
 /** @type {string} 直近保存済みの接続先URL（未保存表示の判定に使う） */
 let savedMonitorUrl = "";
+/** 一覧が画面1つ分を超えやすくなる件数。これ以上のとき「トピックを追加」への近道を出す。 */
+const TOPICS_SHORTCUT_MIN_COUNT = 3;
 
 function findWorkingTopicIndex(id) {
   return workingTopics.findIndex((topic) => topic.id === id);
@@ -57,6 +59,10 @@ function isTopicDirty(topic) {
 function refreshCardUnsavedBadge(card, topic) {
   const badge = card.querySelector(".unsaved-badge");
   if (badge) badge.hidden = !isTopicDirty(topic);
+}
+
+function renderSavedMonitorUrl() {
+  document.getElementById("savedMonitorUrlDisplay").textContent = savedMonitorUrl || "未設定";
 }
 
 function refreshConnectionUnsavedBadge() {
@@ -234,6 +240,10 @@ function refreshGlobalTopicNotices() {
   const anyEnabled = workingTopics.some((topic) => topic.enabled);
   document.getElementById("allTopicsOffNotice").hidden = workingTopics.length === 0 || anyEnabled;
   document.getElementById("migrationNotice").hidden = !workingTopics.some((topic) => topic.migrationRequired);
+  const enabledCount = workingTopics.filter((topic) => topic.enabled).length;
+  document.getElementById("topicsSummary").textContent =
+    `${workingTopics.length} / ${MAX_TOPICS}件（通知する ${enabledCount}件）`;
+  document.getElementById("topicsShortcut").hidden = workingTopics.length < TOPICS_SHORTCUT_MIN_COUNT;
   updateAddButtonState();
 }
 
@@ -283,6 +293,25 @@ function renderNotificationOptions(settings) {
   document.getElementById("sessionExpiredNotifyEnabled").checked = settings.sessionExpiredNotifyEnabled;
 }
 
+/**
+ * 確認間隔・通知設定の、画面上で選択中の値の要約（保存済みの値ではなく、フォームの現在値）を更新する。
+ */
+function refreshSettingsSummaries() {
+  document.getElementById("intervalSummary").textContent = `${readIntervalFromForm()}分ごとに確認`;
+
+  const onOff = (id) => (document.getElementById(id).checked ? "ON" : "OFF");
+  const shown = (id) => (document.getElementById(id).checked ? "表示" : "非表示");
+  document.getElementById("notificationSummary").textContent =
+    `デスクトップ通知 ${onOff("desktopNotificationsEnabled")}／投稿者名 ${shown("showAuthorInBody")}／` +
+    `投稿の冒頭 ${shown("showBodyPreviewInBody")}／ログイン切れ通知 ${onOff("sessionExpiredNotifyEnabled")}`;
+}
+
+function handleJumpToAddTopic(event) {
+  event.preventDefault();
+  const addButton = document.getElementById("addTopicButton");
+  (addButton.disabled ? document.getElementById("maxTopicsNotice") : addButton).focus();
+}
+
 async function renderDebugInfo() {
   const runtimeState = await getRuntimeState();
   const debugInfo = runtimeState.debugInfo;
@@ -310,6 +339,7 @@ async function loadAndRender() {
   const settings = await getSettings();
   document.getElementById("monitorUrl").value = settings.monitorUrl;
   savedMonitorUrl = settings.monitorUrl;
+  renderSavedMonitorUrl();
   document.getElementById("connectionUnsavedBadge").hidden = true;
 
   previousTopics = settings.topics;
@@ -321,6 +351,7 @@ async function loadAndRender() {
   renderTopicsContainer();
   renderInterval(settings);
   renderNotificationOptions(settings);
+  refreshSettingsSummaries();
   await renderDebugInfo();
   return settings;
 }
@@ -413,6 +444,7 @@ async function saveConnectionSettings() {
 
     savedMonitorUrl = normalizedUrl || "";
     document.getElementById("monitorUrl").value = savedMonitorUrl;
+    renderSavedMonitorUrl();
     refreshConnectionUnsavedBadge();
     resultEl.textContent = "接続先を保存しました。";
   });
@@ -537,7 +569,8 @@ async function saveAllSettings() {
       if (validation.countError) {
         document.getElementById("topicsCountError").textContent = validation.countError;
       }
-      saveResultEl.textContent = "すべての設定を保存できませんでした。入力内容をご確認ください。";
+      saveResultEl.textContent =
+        "すべての設定を保存できませんでした。入力内容をご確認ください（エラーは「通知対象トピック」の各入力欄の近くに表示しています）。";
       return;
     }
 
@@ -620,4 +653,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("saveButton").addEventListener("click", saveAllSettings);
   document.getElementById("resetHistoryButton").addEventListener("click", handleResetHistory);
   document.getElementById("resetFirstCheckButton").addEventListener("click", handleResetFirstCheck);
+  document.getElementById("jumpToAddTopic").addEventListener("click", handleJumpToAddTopic);
+  document
+    .querySelectorAll('input[name="checkIntervalMinutes"], #notificationChoices input')
+    .forEach((input) => input.addEventListener("change", refreshSettingsSummaries));
 });
